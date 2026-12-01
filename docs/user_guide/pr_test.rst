@@ -110,8 +110,9 @@ already set up and filtered data; use it when you set up and filtered
 interactively.
 
 ``results.ratio`` is the measured PR, ``results.expected_ratio`` the effective
-expected PR, ``results.threshold`` the pass line and ``results.passed`` the
-verdict. ``results.valid`` reports the validity checks separately from
+expected PR, ``results.ratio_to_expected`` the measured over the expected PR
+before the tolerance is applied, ``results.threshold`` the pass line and
+``results.passed`` the verdict. ``results.valid`` reports the validity checks separately from
 ``passed``. ``results.intervals`` holds the per-interval energy, expected
 energy, irradiance, cell temperature and PR for plotting or export. The
 headline accessors ``kind``, ``ratio``, ``expected_ratio`` and ``passed`` are

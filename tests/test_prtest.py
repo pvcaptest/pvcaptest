@@ -499,7 +499,14 @@ class TestJudge:
         assert result.threshold == pytest.approx(0.7954)
         assert result.margin == pytest.approx(0.0046)
         assert result.ratio_to_threshold == pytest.approx(0.80 / 0.7954)
+        assert result.ratio_to_expected == pytest.approx(0.80 / 0.82)
         assert result.passed is True
+
+    def test_ratio_to_expected_ignores_tolerance(self):
+        loose = prtest.judge(0.80, 0.82, 0.10)
+        tight = prtest.judge(0.80, 0.82, 0.0)
+        assert loose.ratio_to_expected == tight.ratio_to_expected
+        assert tight.ratio_to_expected == tight.ratio_to_threshold
 
     def test_fail(self):
         result = prtest.judge(0.79, 0.82, 0.03)
@@ -1179,6 +1186,7 @@ class TestPrTestResults:
             "expected_ratio": 0.80,
             "threshold": 0.78,
             "margin": 0.0323,
+            "ratio_to_expected": 1.0154,
             "passed": True,
         }
         fields.update(changes)
@@ -1197,6 +1205,7 @@ class TestPrTestResults:
         assert "80.00" in text
         assert "78.00" in text
         assert "+3.23" in text
+        assert "Measured / expected PR: 101.54 %" in text
         assert str(self._full()) == text
 
     def test_summary_fail(self):
@@ -1204,11 +1213,16 @@ class TestPrTestResults:
 
     def test_summary_standalone(self):
         text = self._full(
-            expected_ratio=None, threshold=None, margin=None, passed=None
+            expected_ratio=None,
+            threshold=None,
+            margin=None,
+            ratio_to_expected=None,
+            passed=None,
         ).summary()
         assert "81.23" in text
         assert "PASS" not in text and "FAIL" not in text
         assert "Threshold" not in text and "Margin" not in text
+        assert "Measured / expected" not in text
 
 
 class TestPerformanceRatio:

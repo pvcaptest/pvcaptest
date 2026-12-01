@@ -6078,6 +6078,8 @@ class TestPrResults:
         assert results.threshold == expected.threshold
         assert results.margin == expected.margin
         assert results.ratio_to_threshold == expected.ratio_to_threshold
+        assert results.ratio_to_expected == expected.ratio_to_expected
+        assert results.ratio_to_expected == results.ratio / results.expected_ratio
         assert results.passed is expected.passed is True
 
     def test_failing_ratio(self, monkeypatch):

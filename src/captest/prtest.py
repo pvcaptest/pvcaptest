@@ -636,6 +636,9 @@ class Judgement:
         ``ratio − threshold``.
     ratio_to_threshold : float
         ``ratio / threshold``.
+    ratio_to_expected : float
+        ``ratio / expected_ratio``, the measured over the expected PR before
+        the tolerance is applied (the expected PR includes any degradation).
     passed : bool
         True when ``ratio >= threshold``.
     """
@@ -643,6 +646,7 @@ class Judgement:
     threshold: float
     margin: float
     ratio_to_threshold: float
+    ratio_to_expected: float
     passed: bool
 
 
@@ -662,7 +666,8 @@ def judge(ratio, expected_ratio, tolerance):
     Returns
     -------
     Judgement
-        Threshold, margin, ratio to threshold and the pass/fail result.
+        Threshold, margin, ratio to threshold, ratio to expected and the
+        pass/fail result.
 
     Raises
     ------
@@ -681,6 +686,7 @@ def judge(ratio, expected_ratio, tolerance):
         threshold=threshold,
         margin=ratio - threshold,
         ratio_to_threshold=ratio / threshold,
+        ratio_to_expected=ratio / expected_ratio,
         passed=bool(ratio >= threshold),
     )
 
@@ -1284,8 +1290,9 @@ class PrTestResults:
         ``{"rate", "years", "factor"}`` when degradation was applied.
     tolerance : str or None
         Tolerance as given, e.g. ``"- 5"``.
-    threshold, margin, ratio_to_threshold : float or None
-        Judgement values; see `Judgement`.
+    threshold, margin, ratio_to_threshold, ratio_to_expected : float or None
+        Judgement values; see `Judgement`. ``ratio_to_expected`` is the
+        measured over the expected PR before the tolerance is applied.
     passed : bool or None
         Pass/fail; None when no expected PR was supplied.
     valid : bool or None
@@ -1321,6 +1328,7 @@ class PrTestResults:
     threshold: float | None = None
     margin: float | None = None
     ratio_to_threshold: float | None = None
+    ratio_to_expected: float | None = None
     passed: bool | None = None
     valid: bool | None = None
     checks: dict = field(default_factory=dict)
@@ -1336,8 +1344,8 @@ class PrTestResults:
         -------
         str
             Measured PR as a percentage; when an expected PR was judged, also
-            the PASS/FAIL outcome, expected PR, threshold and margin in PR
-            points.
+            the PASS/FAIL outcome, expected PR, measured over expected PR,
+            threshold and margin in PR points.
         """
         lines = []
         if self.passed is not None:
@@ -1348,6 +1356,10 @@ class PrTestResults:
         lines.append(f"Measured PR ({form}): {self.ratio * 100:.2f} %")
         if self.expected_ratio is not None:
             lines.append(f"Expected PR: {self.expected_ratio * 100:.2f} %")
+        if self.ratio_to_expected is not None:
+            lines.append(
+                f"Measured / expected PR: {self.ratio_to_expected * 100:.2f} %"
+            )
         if self.threshold is not None:
             lines.append(f"Threshold: {self.threshold * 100:.2f} %")
         if self.margin is not None:

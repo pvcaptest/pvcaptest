@@ -157,6 +157,9 @@ directory); `util.canonical_json` and `util.reg_col_label`.
 - `calcparams.register_to_interval_energy` and `util.common_timestep_delta`
   (the dominant timestep without rounding to whole minutes).
 - `calcparams.cell_temp(..., temp_delta=)`.
+- `PrTestResults.ratio_to_expected` and `Judgement.ratio_to_expected`: the
+  measured PR over the expected PR (including any degradation) before the test
+  tolerance is applied. `PrTestResults.summary()` reports it.
 
 ### Changed
 - `TEST_SETUPS` now holds two kinds of document, `TestSetup` and `PrSetup`.

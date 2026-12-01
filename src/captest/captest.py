@@ -4329,6 +4329,7 @@ class CapTest(param.Parameterized):
             threshold=judgement.threshold,
             margin=judgement.margin,
             ratio_to_threshold=judgement.ratio_to_threshold,
+            ratio_to_expected=judgement.ratio_to_expected,
             passed=judgement.passed,
             valid=all(result.passed for result in checks.values()),
             checks=checks,
