@@ -1865,6 +1865,35 @@ class TestFilterDaysClass:
         assert len(kept) == 48  # 72 - 24
         assert all(ts.day != 1 for ts in kept)
 
+    @pytest.mark.parametrize("tz", [None, "America/Chicago"])
+    @pytest.mark.parametrize("drop", [False, True])
+    @pytest.mark.parametrize(
+        "day",
+        [
+            pd.Timestamp("1990-10-02"),
+            pd.Timestamp("1990-10-02 12:00"),
+            datetime.datetime(1990, 10, 2),
+            datetime.date(1990, 10, 2),
+            np.datetime64("1990-10-02"),
+        ],
+        ids=["Timestamp", "Timestamp-noon", "datetime", "date", "datetime64"],
+    )
+    def test_datetime_day_selects_whole_day(self, day, drop, tz):
+        """A datetime-like day acts on the whole day, like the date string."""
+        cd = self._cd()
+        cd.data = cd.data.tz_localize(tz)
+        kept = Days(days=[day], drop=drop)._execute(cd)
+        in_day = cd.data.index.day == 2
+        pd.testing.assert_index_equal(
+            kept, cd.data.index[~in_day if drop else in_day], exact="equiv"
+        )
+
+    def test_drop_mixed_strings_and_timestamps(self):
+        days = ["10/1/1990", pd.Timestamp("1990-10-02")]
+        kept = Days(days=days, drop=True)._execute(self._cd())
+        assert len(kept) == 24
+        assert {ts.day for ts in kept} == {3}
+
     def test_explanation_keep(self):
         f = Days(days=["10/2/1990"])
         f.run(self._cd())
