@@ -1805,7 +1805,8 @@ class Days(BaseFilter):
     """Keep (or drop) the timestamps belonging to a list of days.
 
     Each entry in ``days`` selects all timestamps on that calendar day
-    (``DataFrame.loc[day]``). By default only those days are kept; set
+    (``DataFrame.loc[day]``). A Timestamp or other datetime-like entry selects
+    the calendar day it falls on. By default only those days are kept; set
     ``drop=True`` to remove them and keep everything else.
     """
 
@@ -1823,6 +1824,10 @@ class Days(BaseFilter):
         df = capdata.data_filtered
         ix_all_days = None
         for day in self.days:
+            if not isinstance(day, str):
+                # .loc matches a Timestamp exactly (one row, returned as a Series
+                # indexed by column name); only a date string selects the day.
+                day = pd.Timestamp(day).strftime("%Y-%m-%d")
             ix_day = df.loc[day].index
             ix_all_days = ix_day if ix_all_days is None else ix_all_days.union(ix_day)
         if self.drop:

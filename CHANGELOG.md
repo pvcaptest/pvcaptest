@@ -313,6 +313,10 @@ time, so they are unaffected).
     the PR test user guide.
 
 ### Fixed
+- `filter_days` / `Days` accept Timestamps, as documented, and other
+  datetime-like days. With `drop=True` a Timestamp removed nothing while the
+  summary reported the day as removed; with `drop=False` the next read of
+  `data_filtered` raised a `KeyError`. Date strings are unaffected.
 - `calcparams.avg_typ_cell_temp` ignores rows with a missing temperature
   (or POA) in both the numerator and the denominator.
 - `file_reader` no longer fails with `UnboundLocalError` on a file with
